@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parola Veloce: um duelo, passo a passo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--fundo:#0d1117;--linha:rgba(201,164,92,.22);--ouro:#C9A45C;--vinho:#6E1A1F;--texto:#EDE6DA;--suave:#A8B5AC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+.palco{flex:1;min-height:0;position:relative;overflow:hidden}
+.quadro{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;opacity:0;transition:opacity .35s ease;padding:6px 10px 0}
+.quadro.ativo{opacity:1}
+.quadro img{max-width:100%;max-height:100%;object-fit:contain;object-position:top;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+@media (prefers-reduced-motion:reduce){.quadro{transition:none}}
+.legenda{padding:8px 14px 2px;min-height:58px}
+.legenda b{display:block;font:500 12px 'JetBrains Mono',monospace;color:var(--ouro);letter-spacing:.04em}
+.legenda span{color:var(--suave);font-size:13px}
+.controles{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px 12px}
+.pontos{display:flex;gap:7px}
+.pontos button{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid var(--ouro);background:transparent;cursor:pointer}
+.pontos button[aria-current="true"]{background:var(--ouro)}
+.setas{display:flex;gap:6px}
+.setas button{width:34px;height:34px;border-radius:8px;border:1px solid var(--linha);background:transparent;color:var(--ouro);font-size:16px;cursor:pointer}
+.jogar{font:500 13px 'IBM Plex Sans',sans-serif;color:#fff;background:var(--vinho);border-radius:8px;padding:8px 14px;text-decoration:none;white-space:nowrap}
+@media (max-width:420px){.legenda span{font-size:12.5px}.setas button{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<div class="palco" id="palco"></div>
+<div class="legenda" aria-live="polite"><b id="titulo"></b><span id="texto"></span></div>
+<div class="controles">
+  <div class="setas">
+    <button type="button" id="ant" aria-label="Passo anterior">‹</button>
+    <button type="button" id="prox" aria-label="Próximo passo">›</button>
+  </div>
+  <div class="pontos" id="pontos"></div>
+  <a class="jogar" href="https://cassiacristina0o.github.io/parola-veloce/" target="_blank" rel="noopener">Jogar ↗</a>
+</div>
+<script>
+// Capturas do README do jogo: à esquerda a Giulia, que criou a sala; à direita o Marco, que entrou pelo link.
+const passos = [
+  ['01-sala', '1 · A sala', 'Giulia cria a sala e manda o link de convite. Marco entra pelo link, sem criar conta.'],
+  ['02-letra', '2 · Letra secreta', 'Cada um escolhe uma letra sem ver a do outro.'],
+  ['03-farol', '3 · Farol', 'O farol conta 🔴🟡🟢 enquanto o jogo confere se existe palavra com as duas letras.'],
+  ['04-corrida', '4 · Corrida', 'V…L: palavra errada nem é enviada, o campo treme e diz o motivo.'],
+  ['05-rodada', '5 · Rodada', 'Quem envia primeiro uma palavra válida vence; o outro perde um coração.'],
+  ['06-fim', '6 · Fim do duelo', 'Quem zerar os 5 corações perde. Dá para pedir revanche na mesma sala.'],
+];
+const palco = document.getElementById('palco');
+const pontos = document.getElementById('pontos');
+passos.forEach(([arq, tit], i) => {
+  const q = document.createElement('div');
+  q.className = 'quadro';
+  q.innerHTML = `<img src="${arq}.webp" alt="${tit}: tela da Giulia e do Marco lado a lado" ${i ? 'loading="lazy"' : ''}>`;
+  palco.appendChild(q);
+  const p = document.createElement('button');
+  p.type = 'button'; p.setAttribute('aria-label', tit);
+  p.addEventListener('click', () => { ir(i); parar(); });
+  pontos.appendChild(p);
+});
+const quadros = [...palco.children];
+let atual = 0, timer = null;
+function ir(i) {
+  atual = (i + passos.length) % passos.length;
+  quadros.forEach((q, k) => q.classList.toggle('ativo', k === atual));
+  [...pontos.children].forEach((p, k) => p.setAttribute('aria-current', k === atual));
+  document.getElementById('titulo').textContent = passos[atual][1];
+  document.getElementById('texto').textContent = passos[atual][2];
+}
+function parar() { clearInterval(timer); timer = null; }
+document.getElementById('ant').addEventListener('click', () => { ir(atual - 1); parar(); });
+document.getElementById('prox').addEventListener('click', () => { ir(atual + 1); parar(); });
+ir(0);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => ir(atual + 1), 4500);
+</script>
+</body>
+</html>

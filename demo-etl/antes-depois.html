@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartão corporativo: do arquivo do governo à planilha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--fundo:#011E16;--caixa:#013026;--linha:rgba(201,164,92,.22);--ouro:#C9A45C;--vinho:#6E1A1F;--vinho-suave:rgba(110,26,31,.45);--texto:#EDE6DA;--suave:#A8B5AC;--ruim:#e58b7a;--bom:#7fc79a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font:14px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+.mono{font-family:'JetBrains Mono',monospace}
+
+.passos{display:flex;gap:4px;padding:12px 12px 0}
+.passos button{flex:1;font:500 11px/1.2 'JetBrains Mono',monospace;color:var(--suave);background:transparent;border:0;border-top:3px solid var(--linha);padding:8px 2px 4px;cursor:pointer;text-align:left}
+.passos button b{display:block;font-size:10px;color:var(--suave);opacity:.8;margin-bottom:2px}
+.passos button[aria-current="true"]{color:var(--ouro);border-top-color:var(--ouro)}
+.passos button.feito{border-top-color:rgba(201,164,92,.55)}
+
+main{flex:1;min-height:0;overflow:auto;padding:14px 16px 8px}
+.etapa{display:none;flex-direction:column;gap:12px;animation:entra .25s ease}
+.etapa.ativa{display:flex}
+@keyframes entra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.etapa{animation:none}}
+h2{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+p{margin:0;color:var(--suave)}
+p strong{color:var(--texto);font-weight:500}
+
+.bruto{background:#000;border:1px solid var(--linha);border-radius:8px;padding:10px 12px;font:12px/1.6 'JetBrains Mono',monospace;color:#c8c8c8;white-space:pre-wrap;word-break:break-all}
+.bruto .x{color:var(--ruim);background:rgba(229,139,122,.12);border-radius:3px}
+.bruto .cab{color:#7d8a83}
+.problemas{display:flex;flex-wrap:wrap;gap:6px}
+.problemas span{font:11.5px/1 'JetBrains Mono',monospace;color:var(--ruim);border:1px solid rgba(229,139,122,.35);border-radius:999px;padding:6px 10px}
+
+.troca{width:100%;border-collapse:collapse;font-size:13px}
+.troca th{font:500 11px 'JetBrains Mono',monospace;color:var(--suave);text-align:left;padding:0 6px 6px;border-bottom:1px solid var(--linha)}
+.troca td{padding:8px 6px;border-bottom:1px solid rgba(201,164,92,.1);vertical-align:top}
+.troca td:first-child{color:var(--suave);white-space:nowrap}
+.troca .antes{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ruim)}
+.troca .depois{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--bom)}
+.troca .seta{color:var(--ouro)}
+
+.regras{display:flex;flex-direction:column;gap:6px}
+.regra{display:grid;grid-template-columns:1fr auto 132px;gap:8px;align-items:center;background:var(--caixa);border:1px solid var(--linha);border-radius:8px;padding:7px 10px}
+.regra .de{font:11.5px 'JetBrains Mono',monospace;color:var(--suave);overflow-wrap:anywhere}
+.regra .seta{color:var(--ouro)}
+.regra .para{font-weight:500;font-size:13px}
+.linha-final{background:var(--caixa);border:1px solid var(--ouro);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}
+.linha-final span:nth-child(odd){color:var(--suave);font:11.5px 'JetBrains Mono',monospace;padding-top:2px}
+
+.resumo{display:flex;gap:8px}
+.resumo div{flex:1;background:var(--caixa);border:1px solid var(--linha);border-radius:8px;padding:8px 10px}
+.resumo b{display:block;font-size:16px;font-weight:600}
+.resumo small{color:var(--suave);font-size:11.5px}
+.planilha{border:1px solid var(--linha);border-radius:8px;overflow:hidden;background:#06261c}
+.abas{display:flex;overflow-x:auto;background:#011a13;border-bottom:1px solid var(--linha)}
+.abas button{font:500 11.5px 'JetBrains Mono',monospace;color:var(--suave);background:transparent;border:0;border-right:1px solid rgba(201,164,92,.12);padding:8px 10px;white-space:nowrap;cursor:pointer}
+.abas button[aria-selected="true"]{color:var(--fundo);background:var(--ouro)}
+.tabela{padding:6px 10px 10px}
+.barra{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:12.5px;border-bottom:1px solid rgba(201,164,92,.08)}
+.barra .nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .trilho{height:8px;background:rgba(201,164,92,.12);border-radius:4px;overflow:hidden}
+.barra .trilho i{display:block;height:100%;background:var(--ouro);border-radius:4px}
+.barra .valor{font:11.5px 'JetBrains Mono',monospace;color:var(--suave);text-align:right;white-space:nowrap}
+.nota{font-size:12px}
+.nota a{color:var(--ouro)}
+
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--linha)}
+footer small{color:var(--suave);font-size:11.5px}
+footer button{font:500 13px 'IBM Plex Sans',sans-serif;border-radius:8px;padding:8px 14px;cursor:pointer}
+#voltar{background:transparent;color:var(--suave);border:1px solid var(--linha)}
+#avancar{background:var(--vinho);color:#fff;border:1px solid var(--vinho)}
+footer button:disabled{visibility:hidden}
+
+@media (max-width:420px){
+  .passos button{font-size:10px}
+  main{padding:12px 12px 6px}
+  h2{font-size:15.5px}
+  .regra{grid-template-columns:1fr;gap:2px}
+  .regra .seta{display:none}
+  .resumo b{font-size:14px}
+  footer{padding:8px 12px 10px}
+  footer small{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="passos" aria-label="Etapas">
+  <button type="button" data-i="0"><b>1</b>Antes</button>
+  <button type="button" data-i="1"><b>2</b>Limpa</button>
+  <button type="button" data-i="2"><b>3</b>Organiza</button>
+  <button type="button" data-i="3"><b>4</b>Planilha</button>
+</nav>
+
+<main>
+  <section class="etapa" aria-label="Antes">
+    <h2>O arquivo que o governo publica</h2>
+    <p>Todo mês o Portal da Transparência solta um ZIP com um CSV assim. É uma linha por gasto com o cartão, e cada mês tem milhares delas.</p>
+    <div class="bruto"><span class="cab">"CÓDIGO ÓRGÃO SUPERIOR";"NOME ÓRGÃO SUPERIOR";…;"TRANSAÇÃO";"DATA TRANSAÇÃO";"VALOR TRANSAÇÃO"</span>
+"63000";"Advocacia-Geral da <span class="x">Uni�o</span>";…;"<span class="x">[CPF]</span>";"<span class="x">[NOME]</span>";…;"SAQUE CASH/ATM BB";"<span class="x">13/07/2026</span>";"<span class="x">255,00</span>"
+"25000";"Minist<span class="x">�</span>rio da Fazenda";…;"Informa<span class="x">��</span>es protegidas por sigilo";<span class="x">""</span>;"<span class="x">1000,00</span>"</div>
+    <div class="problemas">
+      <span>acentos quebrados</span><span>valor com vírgula</span><span>data dd/mm/aaaa</span><span>nome e CPF de pessoas</span><span>sigiloso sem data</span><span>sem o estado</span>
+    </div>
+    <p class="nota">Nesta demonstração, nomes e CPFs já vêm ocultos (LGPD).</p>
+  </section>
+
+  <section class="etapa" aria-label="Limpa">
+    <h2>O robô limpa cada linha</h2>
+    <p>Mesmo saque da linha anterior, antes e depois:</p>
+    <table class="troca">
+      <thead><tr><th>Campo</th><th>Antes</th><th></th><th>Depois</th></tr></thead>
+      <tbody>
+        <tr><td>Ministério</td><td class="antes">Advocacia-Geral da Uni�o</td><td class="seta">→</td><td class="depois">Advocacia-Geral da União</td></tr>
+        <tr><td>Data</td><td class="antes">13/07/2026</td><td class="seta">→</td><td class="depois">2026-07-13</td></tr>
+        <tr><td>Valor</td><td class="antes">"255,00" (texto)</td><td class="seta">→</td><td class="depois">255,00 (número)</td></tr>
+        <tr><td>Portador e favorecido</td><td class="antes">nome, CPF, CNPJ</td><td class="seta">→</td><td class="depois">descartados</td></tr>
+        <tr><td>Gasto sigiloso</td><td class="antes">data vazia</td><td class="seta">→</td><td class="depois">"sem data (sigiloso)"</td></tr>
+      </tbody>
+    </table>
+    <p class="nota">Se um mês ainda não saiu ou o ZIP vem quebrado, o robô anota a pendência e segue para o próximo.</p>
+  </section>
+
+  <section class="etapa" aria-label="Organiza">
+    <h2>Dá um tipo e um estado a cada gasto</h2>
+    <p>O nome da transação vira uma categoria, por regras fixas:</p>
+    <div class="regras">
+      <div class="regra"><span class="de">COMPRA A/V - R$ - APRES</span><span class="seta">→</span><span class="para">Compra nacional</span></div>
+      <div class="regra"><span class="de">COMPRA A/V - INT$ - APRES</span><span class="seta">→</span><span class="para">Compra internacional</span></div>
+      <div class="regra"><span class="de">SAQUE CASH/ATM BB · SAQUE - INT$</span><span class="seta">→</span><span class="para">Saque</span></div>
+      <div class="regra"><span class="de">Informações protegidas por sigilo</span><span class="seta">→</span><span class="para">Sigiloso</span></div>
+    </div>
+    <p>O arquivo não diz o estado. O robô cruza o código da unidade com a tabela do Tesouro Nacional: <strong>110161 → DF</strong>.</p>
+    <div class="linha-final">
+      <span>ministério</span><span>Advocacia-Geral da União</span>
+      <span>estado</span><span>DF</span>
+      <span>categoria</span><span>Saque</span>
+      <span>data</span><span>13/07/2026</span>
+      <span>valor</span><span>R$ 255,00</span>
+    </div>
+  </section>
+
+  <section class="etapa" aria-label="Planilha">
+    <h2>E entrega a planilha pronta</h2>
+    <div class="resumo">
+      <div><b>3 meses</b><small>jun a ago/2026</small></div>
+      <div><b>2.400</b><small>gastos</small></div>
+      <div><b>R$ 1,74 mi</b><small>no total</small></div>
+    </div>
+    <div class="planilha">
+      <div class="abas" role="tablist" id="abas"></div>
+      <div class="tabela" id="tabela" role="tabpanel"></div>
+    </div>
+    <p class="nota">Amostra de 800 linhas por mês, rodada pelo próprio robô. A planilha tem ainda as abas Dados, Por órgão, Ministério x tipo, Pendências e Regerados. <a href="https://github.com/CassiaCristina0o/analise-cartao-corporativo/raw/main/exemplo/cartao-corporativo-set2025-ago2026.xlsx" target="_blank" rel="noopener">Baixar a planilha completa de 12 meses</a></p>
+  </section>
+</main>
+
+<footer>
+  <button type="button" id="voltar">← Voltar</button>
+  <small id="onde"></small>
+  <button type="button" id="avancar">Próximo →</button>
+</footer>
+
+<script>
+// Números da amostra (jun a ago/2026), calculados pelo robô (relatorio.montar_abas).
+const abas = {
+  'Por tipo': [
+    ['Compra nacional', 875658.94, '1.530'],
+    ['Sigiloso', 735576.22, '671'],
+    ['Saque', 125692.01, '183'],
+    ['Compra internacional', 2127.64, '16'],
+  ],
+  'Por estado': [
+    ['DF', 573726.75, '587'],
+    ['RJ', 208741.82, '267'],
+    ['RS', 93261.40, '191'],
+    ['MG', 84176.59, '182'],
+    ['PA', 78696.08, '110'],
+  ],
+  'Por ministério': [
+    ['Justiça e Segurança Pública', 616063.75, '631'],
+    ['Presidência da República', 238752.96, '183'],
+    ['Defesa', 234776.16, '332'],
+    ['Educação', 202554.32, '391'],
+    ['Planejamento e Orçamento', 133265.96, '319'],
+  ],
+  'Por mês de compra': [
+    ['abr/2026', 54219.72, '92'],
+    ['mai/2026', 263022.67, '489'],
+    ['jun/2026', 345769.64, '594'],
+    ['jul/2026', 340466.56, '554'],
+    ['sem data (sigiloso)', 735576.22, '671'],
+  ],
+};
+const real = (v) => v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
+const listaAbas = document.getElementById('abas');
+const tabela = document.getElementById('tabela');
+
+function mostrarAba(nome) {
+  const linhas = abas[nome];
+  const maior = Math.max(...linhas.map((l) => l[1]));
+  tabela.innerHTML = linhas.map(([rotulo, valor, qtd]) =>
+    `<div class="barra"><span class="nome" title="${rotulo} · ${qtd} gastos">${rotulo}</span>` +
+    `<span class="trilho"><i style="width:${(valor / maior * 100).toFixed(1)}%"></i></span>` +
+    `<span class="valor">${real(valor)}</span></div>`).join('');
+  listaAbas.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.textContent === nome));
+}
+Object.keys(abas).forEach((nome) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.role = 'tab'; b.textContent = nome;
+  b.addEventListener('click', () => mostrarAba(nome));
+  listaAbas.appendChild(b);
+});
+mostrarAba('Por tipo');
+
+const etapas = [...document.querySelectorAll('.etapa')];
+const botoes = [...document.querySelectorAll('.passos button')];
+const voltar = document.getElementById('voltar');
+const avancar = document.getElementById('avancar');
+const onde = document.getElementById('onde');
+let atual = 0;
+
+function ir(i) {
+  atual = Math.max(0, Math.min(etapas.length - 1, i));
+  etapas.forEach((e, k) => e.classList.toggle('ativa', k === atual));
+  botoes.forEach((b, k) => { b.setAttribute('aria-current', k === atual); b.classList.toggle('feito', k < atual); });
+  voltar.disabled = atual === 0;
+  avancar.textContent = atual === etapas.length - 1 ? 'Ver de novo ↺' : 'Próximo →';
+  onde.textContent = `Etapa ${atual + 1} de ${etapas.length}`;
+  document.querySelector('main').scrollTop = 0;
+}
+botoes.forEach((b, k) => b.addEventListener('click', () => ir(k)));
+voltar.addEventListener('click', () => ir(atual - 1));
+avancar.addEventListener('click', () => ir(atual === etapas.length - 1 ? 0 : atual + 1));
+ir(0);
+</script>
+</body>
+</html>

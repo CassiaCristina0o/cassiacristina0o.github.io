@@ -90,8 +90,6 @@ html{scroll-padding-top:72px}
 
 #demo{padding:0 var(--margem) 100px;display:flex;flex-direction:column;gap:40px}
 .cards.demos .demo{flex:0 0 100%;min-width:0;scroll-snap-align:start}
-.demo .tela.retrato{--alt:540px;flex:0 0 auto;width:calc(var(--alt) * .5625 - 4px);height:var(--alt);align-self:center;position:relative;background:#000}
-.demo .tela.retrato iframe{position:absolute;top:0;left:50%;transform:translateX(-50%);width:calc(var(--alt) * .5625 + 80px);height:100%}
 .demo{background:var(--painel-demo);border:1px solid var(--linha);border-radius:16px;padding:40px;display:flex;gap:48px;align-items:stretch}
 .demo .texto{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
 .demo h3{font-size:28px;font-weight:600;line-height:1.3}
@@ -135,7 +133,6 @@ footer{padding:28px var(--margem);background:var(--painel);display:flex;justify-
   .card{flex-basis:calc((100% - 28px) / 2)}
   .demo{flex-direction:column;padding:28px;gap:28px}
   .demo .tela{flex:none;height:480px;width:100%}
-  .demo .tela.retrato{--alt:480px;width:calc(var(--alt) * .5625 - 4px)}
   #contato{gap:48px}
 }
 
@@ -178,7 +175,6 @@ footer{padding:28px var(--margem);background:var(--painel);display:flex;justify-
   .demo .detalhe{font-size:14px}
   .demo .btn-borda{font-size:14px;padding:11px 20px}
   .demo .tela{height:440px}
-  .demo .tela.retrato{--alt:440px;height:var(--alt)}
 
   #stack{padding:0 var(--margem) 48px;gap:16px}
   #stack .tags{gap:8px}
@@ -314,27 +310,27 @@ footer{padding:28px var(--margem);background:var(--painel);display:flex;justify-
       <div class="texto">
         <div class="pilula">Automação de dados (ETL)</div>
         <h3>Análise do cartão corporativo</h3>
-        <p class="destaque"><strong>ETL em Python que coleta e trata o uso do cartão corporativo do governo federal e entrega uma planilha Excel com os dados organizados em abas.</strong> Clique em ▶ para ver o processo rodando aqui no seu navegador, com uma amostra de 3 meses. Por privacidade (LGPD), dados pessoais como nome e CPF foram ocultados.</p>
-        <p class="detalhe">Robô que coleta todo mês os arquivos do cartão corporativo do governo federal, limpa os dados, descobre o estado de cada transação, separa compra, saque e gasto sigiloso e entrega uma planilha Excel com uma aba para cada visão. Se um mês ainda não saiu ou um arquivo vem quebrado, ele registra a pendência e segue para o próximo.</p>
+        <p class="destaque"><strong>Robô em Python que pega o arquivo bruto do cartão corporativo do governo federal e entrega uma planilha Excel pronta.</strong></p>
+        <p class="detalhe">Ao lado, em 4 passos, uma linha real do arquivo do governo: o que chega, como o robô limpa e organiza, e a planilha no fim, com os números de uma amostra de 3 meses. Nomes e CPFs ficam fora (LGPD).</p>
         <a href="https://github.com/CassiaCristina0o/analise-cartao-corporativo" class="btn-borda">Ver o código no GitHub</a>
         <div class="tecnologias">Python · Pandas · SQLite · Excel</div>
       </div>
       <div class="tela">
-        <iframe data-src="demo-etl/" title="Demonstração: o robô do cartão corporativo rodando no navegador"></iframe>
+        <iframe data-src="demo-etl/antes-depois.html" title="Demonstração: do arquivo do governo à planilha, em 4 passos"></iframe>
       </div>
     </div>
   
     <div class="demo">
       <div class="texto">
         <div class="pilula">Jogo no navegador</div>
-        <h3>Color Battle: quem sobra?</h3>
-        <p class="destaque"><strong>Jogo em Python e pygame que roda no navegador, no celular ou no computador, sem instalar nada.</strong> Toque em jogar e assista à partida.</p>
-        <p class="detalhe">Bolinhas coloridas presas à borda por linhas disputam uma arena circular que vai encolhendo. Encostar na linha de outra cor corta a linha, e vence a última bolinha que ainda tem linhas. Você pode apostar na cor campeã, escolher de 2 a 10 bolinhas e mudar a velocidade durante a partida. Em português e inglês. Na primeira vez, pode levar até 1 minuto para carregar.</p>
-        <a href="https://github.com/CassiaCristina0o/color-battle" class="btn-borda">Ver o código no GitHub</a>
-        <div class="tecnologias">Python · pygame · pygbag · WebAssembly</div>
+        <h3>Parola Veloce: quem acha a palavra primeiro?</h3>
+        <p class="destaque"><strong>Duelo de palavras para duas pessoas, em tempo real, no celular ou no computador.</strong> Sem instalar nada, sem conta e sem servidor.</p>
+        <p class="detalhe">Cada um escolhe uma letra em segredo, o farol de largada conta e as duas letras aparecem juntas: uma é a inicial, a outra a final. Ganha a rodada quem enviar primeiro uma palavra válida, conferida contra mais de 2 milhões de palavras em português. Cada um começa com 5 corações. Os dois aparelhos se conectam direto, pelo link do convite.</p>
+        <a href="https://github.com/CassiaCristina0o/parola-veloce" class="btn-borda">Ver o código no GitHub</a>
+        <div class="tecnologias">JavaScript · PeerJS (WebRTC) · Python · GitHub Pages</div>
       </div>
-      <div class="tela retrato">
-        <iframe data-src="https://cassiacristina0o.github.io/color-battle/" title="Color Battle, jogo de bolinhas rodando no navegador"></iframe>
+      <div class="tela">
+        <iframe data-src="demo-parola/" title="Parola Veloce: um duelo passo a passo, com as telas dos dois jogadores"></iframe>
       </div>
     </div>
       </div>
